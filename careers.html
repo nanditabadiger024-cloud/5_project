@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Careers{% endblock %}
+{% block header_title %}Career Tracks Management{% endblock %}
+
+{% block content %}
+<div class="space-y-8 animate-fade-in">
+  
+  <div class="flex items-center justify-between">
+    <div>
+      <h2 class="text-xl font-bold text-white font-heading">Career Tracks ({{ careers|length }})</h2>
+      <p class="text-xs text-slate-400">Configure role requirements, salary indicators, and target competencies.</p>
+    </div>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn-ghost text-xs py-2 px-3 rounded-lg">
+      <i class="fas fa-arrow-left"></i> Admin Hub
+    </a>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    
+    <!-- LEFT: ADD CAREER FORM -->
+    <div class="glass-panel p-6 border border-white/10 rounded-2xl space-y-4">
+      <h3 class="text-base font-bold text-white font-heading flex items-center gap-2">
+        <i class="fas fa-plus-circle text-teal-400"></i> Add New Career Track
+      </h3>
+
+      <form action="{{ url_for('admin_careers') }}" method="POST" class="space-y-3 text-xs">
+        <div>
+          <label class="form-label">Role Title</label>
+          <input type="text" name="title" required placeholder="e.g. AI Prompt Engineer" class="form-input text-xs">
+        </div>
+
+        <div>
+          <label class="form-label">Category / Domain</label>
+          <input type="text" name="category" required placeholder="e.g. Data & AI" class="form-input text-xs">
+        </div>
+
+        <div>
+          <label class="form-label">Role Description</label>
+          <textarea name="description" rows="3" required placeholder="Describe core duties and expectations..." class="form-input text-xs"></textarea>
+        </div>
+
+        <div>
+          <label class="form-label">Average Salary (INR)</label>
+          <input type="text" name="avg_salary_inr" placeholder="₹5,00,000 - ₹12,00,000 / yr" class="form-input text-xs">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="form-label">Demand Level</label>
+            <select name="demand_level" class="form-input text-xs">
+              <option value="Very High">Very High</option>
+              <option value="High" selected>High</option>
+              <option value="Moderate">Moderate</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Experience</label>
+            <input type="text" name="experience_level" value="Entry-Level to Mid" class="form-input text-xs">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="form-label">Work Style</label>
+            <input type="text" name="work_environment" value="Hybrid / Remote" class="form-input text-xs">
+          </div>
+          <div>
+            <label class="form-label">FontAwesome Icon</label>
+            <input type="text" name="icon" value="fas fa-code" class="form-input text-xs">
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary w-full justify-center text-xs py-2.5 rounded-xl mt-2">
+          <i class="fas fa-plus"></i> Create Career Track
+        </button>
+      </form>
+    </div>
+
+    <!-- RIGHT 2 COLS: CAREERS LIST -->
+    <div class="lg:col-span-2 space-y-4">
+      <div class="glass-panel border border-white/10 rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs text-slate-300">
+            <thead class="bg-slate-900/80 text-[11px] uppercase font-bold text-slate-400 border-b border-white/10">
+              <tr>
+                <th class="p-4">Track Title</th>
+                <th class="p-4">Category</th>
+                <th class="p-4">Salary</th>
+                <th class="p-4">Demand</th>
+                <th class="p-4 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/5">
+              {% for c in careers %}
+              <tr class="hover:bg-white/5 transition-colors">
+                <td class="p-4">
+                  <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-teal-500/20 text-teal-400 flex items-center justify-center text-sm">
+                      <i class="{{ c['icon'] }}"></i>
+                    </div>
+                    <div>
+                      <a href="{{ url_for('career_detail', slug=c['slug']) }}" class="font-bold text-white hover:text-teal-400 transition-colors">
+                        {{ c['title'] }}
+                      </a>
+                      <span class="text-[10px] text-slate-500 block">{{ c['skill_count'] }} mapped skills &bull; {{ c['milestone_count'] }} phases</span>
+                    </div>
+                  </div>
+                </td>
+                <td class="p-4">
+                  <span class="badge-pill badge-teal text-[10px]">{{ c['category'] }}</span>
+                </td>
+                <td class="p-4 font-semibold text-emerald-400">
+                  {{ c['avg_salary_inr'] }}
+                </td>
+                <td class="p-4">
+                  <span class="badge-pill badge-purple text-[10px]">{{ c['demand_level'] }}</span>
+                </td>
+                <td class="p-4 text-right">
+                  <form action="{{ url_for('admin_delete_career', career_id=c['id']) }}" method="POST" onsubmit="return confirm('Delete this career track?')">
+                    <button type="submit" class="p-1.5 text-slate-500 hover:text-red-400 text-xs transition-colors" title="Delete">
+                      <i class="fas fa-trash-alt"></i>
+                    </button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}
